@@ -1,0 +1,4 @@
+build/
+*.o
+.env
+node_modules/

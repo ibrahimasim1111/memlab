@@ -1,0 +1,13 @@
+{
+  "name": "memlab-backend",
+  "version": "0.2.0",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node src/server.js",
+    "seed": "node src/seed.js",
+    "test": "node --test test/core.test.js",
+    "test:api": "node --test test/api.test.js"
+  },
+  "dependencies": { "express": "^4.21.0", "firebase-admin": "^12.7.0" }
+}

@@ -4,7 +4,7 @@ on:
     branches: [main]
   pull_request:
 jobs:
-  build-and-test:
+  core:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -12,7 +12,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y valgrind
       - name: Build (warnings are errors)
         run: make
-      - name: Tests
+      - name: Core tests
         run: make test
       - name: Valgrind (leaks and invalid accesses)
         run: make valgrind
@@ -24,5 +24,35 @@ jobs:
         with:
           node-version: 22
       - run: make
-      - run: npm install && npm test && npm run test:api
+      - name: Backend unit + API route tests
+        run: npm install && npm test && npm run test:api
         working-directory: backend
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Frontend tests and build
+        run: npm ci && npm test && npm run build
+        working-directory: frontend
+  docker:
+    runs-on: ubuntu-latest
+    needs: [core, backend, frontend]
+    steps:
+      - uses: actions/checkout@v4
+      - name: docker compose up (memory store, no secrets needed)
+        run: STORE=memory docker compose up -d --build --wait
+      - name: Smoke test through nginx
+        run: |
+          curl -fsS http://localhost:8080/api/health
+          TOKEN=$(curl -fsS http://localhost:8080/api/auth/login -H 'content-type: application/json' \
+            -d '{"email":"demo@memlab.test","password":"demo12345"}' | node -pe 'JSON.parse(require("fs").readFileSync(0)).token')
+          curl -fsS http://localhost:8080/api/simulate -H "authorization: Bearer $TOKEN" -H 'content-type: application/json' \
+            -d '{"mode":"replace","algo":"fifo","frames":4,"refs":[1,2,3,4,1,2,5,1,2,3,4,5]}' | grep -q '"faults":10'
+          curl -fsS http://localhost:8080/replace | grep -q '<div id="root">'
+      - name: Logs if it failed
+        if: failure()
+        run: docker compose logs
+      - run: docker compose down

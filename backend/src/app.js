@@ -23,6 +23,9 @@ function createApp(store, secret) {
     return { email, password: b.password };
   };
 
+  // Sprint 3: health check for Docker and the frontend (no login needed).
+  app.get('/api/health', (req, res) => res.json({ ok: true }));
+
   app.post('/api/auth/register', wrap(async (req, res) => {
     const { email, password } = credentials(req.body);
     const made = await store.createUser(email, { passwordHash: auth.hashPassword(password), createdAt: new Date().toISOString() });

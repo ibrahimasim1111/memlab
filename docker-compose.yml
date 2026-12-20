@@ -1,0 +1,26 @@
+# One command starts everything:  docker compose up --build
+# Then open http://localhost:8080 and log in as demo@memlab.test / demo12345
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      JWT_SECRET: ${JWT_SECRET:-change-me-this-is-only-for-local-docker-123}
+      STORE: ${STORE:-firestore}
+      GOOGLE_APPLICATION_CREDENTIALS: /run/secrets/serviceAccount.json
+      SEED: "1"
+      PORT: "3000"
+    volumes:
+      - ./secrets:/run/secrets:ro
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
+  frontend:
+    build: ./frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped

@@ -1,0 +1,4 @@
+MODE contig
+ARENA 100
+ALGO first
+ALLOC A -5

@@ -1,0 +1,4 @@
+MODE replace
+ALGO fifo
+FRAMES 0
+REFS 1 2

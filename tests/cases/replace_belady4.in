@@ -1,0 +1,5 @@
+# Belady's anomaly: FIFO gets MORE faults with 4 frames than with 3
+MODE replace
+ALGO fifo
+FRAMES 4
+REFS 1 2 3 4 1 2 5 1 2 3 4 5

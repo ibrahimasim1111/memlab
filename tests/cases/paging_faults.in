@@ -1,0 +1,12 @@
+# demand loading: pages load into the first free frame on a fault
+MODE paging
+PAGESIZE 100
+PAGES 6
+FRAMES 2
+TLB 0
+ACCESS 150
+ACCESS 160
+ACCESS 420
+ACCESS 520
+ACCESS 599
+ACCESS 600

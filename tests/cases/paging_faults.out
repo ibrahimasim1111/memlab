@@ -1,0 +1,10 @@
+CONFIG page_size=100 pages=6 frames=2 tlb=0
+ACCESS 150 -> page 1 offset 50 : TLB MISS, PAGE FAULT -> loaded into frame 0 -> physical 50
+ACCESS 160 -> page 1 offset 60 : TLB MISS, page table hit -> frame 0 -> physical 60
+ACCESS 420 -> page 4 offset 20 : TLB MISS, PAGE FAULT -> loaded into frame 1 -> physical 120
+ACCESS 520 -> page 5 offset 20 : TLB MISS, PAGE FAULT (no free frame; use the replace mode)
+ACCESS 599 -> page 5 offset 99 : TLB MISS, PAGE FAULT (no free frame; use the replace mode)
+ACCESS 600 -> INVALID ADDRESS (outside 600 bytes)
+STATS accesses=6 invalid=1
+  tlb_hits=0 tlb_misses=5 tlb_hit_ratio=0.0%
+  page_faults=4

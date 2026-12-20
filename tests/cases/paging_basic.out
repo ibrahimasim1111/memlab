@@ -1,0 +1,15 @@
+CONFIG page_size=256 pages=8 frames=4 tlb=2
+MAP page 0 -> frame 2
+MAP page 1 -> frame 0
+ACCESS 10 -> page 0 offset 10 : TLB MISS, page table hit -> frame 2 -> physical 522
+ACCESS 20 -> page 0 offset 20 : TLB HIT -> frame 2 -> physical 532
+ACCESS 300 -> page 1 offset 44 : TLB MISS, page table hit -> frame 0 -> physical 44
+ACCESS 530 -> page 2 offset 18 : TLB MISS, PAGE FAULT -> loaded into frame 1 -> physical 274
+ACCESS 10 -> page 0 offset 10 : TLB MISS, page table hit -> frame 2 -> physical 522
+ACCESS 300 -> page 1 offset 44 : TLB MISS, page table hit -> frame 0 -> physical 44
+ACCESS 530 -> page 2 offset 18 : TLB MISS, page table hit -> frame 1 -> physical 274
+ACCESS 5000 -> INVALID ADDRESS (outside 2048 bytes)
+MAP 1 -> 3 REJECTED (page or frame already in use)
+STATS accesses=8 invalid=1
+  tlb_hits=1 tlb_misses=6 tlb_hit_ratio=14.3%
+  page_faults=1

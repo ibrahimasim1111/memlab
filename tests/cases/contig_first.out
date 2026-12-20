@@ -1,0 +1,32 @@
+ARENA 980 bytes mapped with mmap
+ALGO first fit
+ALLOC A 100 -> OK at 0
+  map: [A 0-99] [free 100-979]
+ALLOC B 200 -> OK at 100
+  map: [A 0-99] [B 100-299] [free 300-979]
+ALLOC C 100 -> OK at 300
+  map: [A 0-99] [B 100-299] [C 300-399] [free 400-979]
+ALLOC D 300 -> OK at 400
+  map: [A 0-99] [B 100-299] [C 300-399] [D 400-699] [free 700-979]
+ALLOC E 100 -> OK at 700
+  map: [A 0-99] [B 100-299] [C 300-399] [D 400-699] [E 700-799] [free 800-979]
+FREE B -> OK
+  map: [A 0-99] [free 100-299] [C 300-399] [D 400-699] [E 700-799] [free 800-979]
+FREE D -> OK
+  map: [A 0-99] [free 100-299] [C 300-399] [free 400-699] [E 700-799] [free 800-979]
+ALLOC X 150 -> OK at 100
+  map: [A 0-99] [X 100-249] [free 250-299] [C 300-399] [free 400-699] [E 700-799] [free 800-979]
+ALLOC Y 50 -> OK at 250
+  map: [A 0-99] [X 100-249] [Y 250-299] [C 300-399] [free 400-699] [E 700-799] [free 800-979]
+ALLOC Z 400 -> FAILED (no hole large enough)
+  map: [A 0-99] [X 100-249] [Y 250-299] [C 300-399] [free 400-699] [E 700-799] [free 800-979]
+FREE A -> OK
+  map: [free 0-99] [X 100-249] [Y 250-299] [C 300-399] [free 400-699] [E 700-799] [free 800-979]
+FREE A -> REJECTED (not allocated)
+ALLOC A 100 -> OK at 0
+  map: [A 0-99] [X 100-249] [Y 250-299] [C 300-399] [free 400-699] [E 700-799] [free 800-979]
+STATS algorithm=first fit
+  allocations ok=8 failed/rejected=2 frees=3
+  used=500 free=480
+  holes=2 largest_hole=300
+  external_fragmentation=37.5%

@@ -1,0 +1,14 @@
+REPLACE FIFO frames=4
+  ref 1: [1 - - -] FAULT
+  ref 2: [1 2 - -] FAULT
+  ref 3: [1 2 3 -] FAULT
+  ref 4: [1 2 3 4] FAULT
+  ref 1: [1 2 3 4] HIT
+  ref 2: [1 2 3 4] HIT
+  ref 5: [5 2 3 4] FAULT (evict 1)
+  ref 1: [5 1 3 4] FAULT (evict 2)
+  ref 2: [5 1 2 4] FAULT (evict 3)
+  ref 3: [5 1 2 3] FAULT (evict 4)
+  ref 4: [4 1 2 3] FAULT (evict 5)
+  ref 5: [4 5 2 3] FAULT (evict 1)
+RESULT FIFO frames=4 refs=12 faults=10 hits=2

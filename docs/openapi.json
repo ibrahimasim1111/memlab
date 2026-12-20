@@ -1,0 +1,298 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "MemLab API",
+  "version": "0.2.0"
+ },
+ "servers": [
+  {
+   "url": "http://localhost:3000"
+  }
+ ],
+ "components": {
+  "securitySchemes": {
+   "bearer": {
+    "type": "http",
+    "scheme": "bearer"
+   }
+  }
+ },
+ "paths": {
+  "/api/auth/register": {
+   "post": {
+    "summary": "Register",
+    "responses": {
+     "201": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Invalid input"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "example": {
+        "email": "demo@memlab.test",
+        "password": "demo12345"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/auth/login": {
+   "post": {
+    "summary": "Login",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Invalid input"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "example": {
+        "email": "demo@memlab.test",
+        "password": "demo12345"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/simulate": {
+   "post": {
+    "summary": "Run simulation and save it",
+    "responses": {
+     "201": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Invalid input"
+     },
+     "401": {
+      "description": "No/invalid token"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "example": {
+        "mode": "replace",
+        "algo": "fifo",
+        "frames": 3,
+        "refs": [
+         1,
+         2,
+         3,
+         4,
+         1,
+         2,
+         5,
+         1,
+         2,
+         3,
+         4,
+         5
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/runs": {
+   "get": {
+    "summary": "List runs",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Invalid input"
+     },
+     "401": {
+      "description": "No/invalid token"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ]
+   }
+  },
+  "/api/runs/{id}": {
+   "get": {
+    "summary": "Get run",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Invalid input"
+     },
+     "401": {
+      "description": "No/invalid token"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/traces": {
+   "get": {
+    "summary": "List traces",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Invalid input"
+     },
+     "401": {
+      "description": "No/invalid token"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ]
+   },
+   "post": {
+    "summary": "Save trace",
+    "responses": {
+     "201": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Invalid input"
+     },
+     "401": {
+      "description": "No/invalid token"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "example": {
+        "name": "Belady",
+        "request": {
+         "mode": "replace",
+         "algo": "fifo",
+         "frames": 3,
+         "refs": [
+          1,
+          2,
+          3,
+          4,
+          1,
+          2,
+          5,
+          1,
+          2,
+          3,
+          4,
+          5
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/traces/{id}": {
+   "get": {
+    "summary": "Get trace",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Invalid input"
+     },
+     "401": {
+      "description": "No/invalid token"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   },
+   "delete": {
+    "summary": "Delete trace",
+    "responses": {
+     "204": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Invalid input"
+     },
+     "401": {
+      "description": "No/invalid token"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  }
+ }
+}

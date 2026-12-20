@@ -1,0 +1,93 @@
+REPLACE FIFO frames=3
+  ref 7: [7 - -] FAULT
+  ref 0: [7 0 -] FAULT
+  ref 1: [7 0 1] FAULT
+  ref 2: [2 0 1] FAULT (evict 7)
+  ref 0: [2 0 1] HIT
+  ref 3: [2 3 1] FAULT (evict 0)
+  ref 0: [2 3 0] FAULT (evict 1)
+  ref 4: [4 3 0] FAULT (evict 2)
+  ref 2: [4 2 0] FAULT (evict 3)
+  ref 3: [4 2 3] FAULT (evict 0)
+  ref 0: [0 2 3] FAULT (evict 4)
+  ref 3: [0 2 3] HIT
+  ref 2: [0 2 3] HIT
+  ref 1: [0 1 3] FAULT (evict 2)
+  ref 2: [0 1 2] FAULT (evict 3)
+  ref 0: [0 1 2] HIT
+  ref 1: [0 1 2] HIT
+  ref 7: [7 1 2] FAULT (evict 0)
+  ref 0: [7 0 2] FAULT (evict 1)
+  ref 1: [7 0 1] FAULT (evict 2)
+RESULT FIFO frames=3 refs=20 faults=15 hits=5
+REPLACE LRU frames=3
+  ref 7: [7 - -] FAULT
+  ref 0: [7 0 -] FAULT
+  ref 1: [7 0 1] FAULT
+  ref 2: [2 0 1] FAULT (evict 7)
+  ref 0: [2 0 1] HIT
+  ref 3: [2 0 3] FAULT (evict 1)
+  ref 0: [2 0 3] HIT
+  ref 4: [4 0 3] FAULT (evict 2)
+  ref 2: [4 0 2] FAULT (evict 3)
+  ref 3: [4 3 2] FAULT (evict 0)
+  ref 0: [0 3 2] FAULT (evict 4)
+  ref 3: [0 3 2] HIT
+  ref 2: [0 3 2] HIT
+  ref 1: [1 3 2] FAULT (evict 0)
+  ref 2: [1 3 2] HIT
+  ref 0: [1 0 2] FAULT (evict 3)
+  ref 1: [1 0 2] HIT
+  ref 7: [1 0 7] FAULT (evict 2)
+  ref 0: [1 0 7] HIT
+  ref 1: [1 0 7] HIT
+RESULT LRU frames=3 refs=20 faults=12 hits=8
+REPLACE Optimal frames=3
+  ref 7: [7 - -] FAULT
+  ref 0: [7 0 -] FAULT
+  ref 1: [7 0 1] FAULT
+  ref 2: [2 0 1] FAULT (evict 7)
+  ref 0: [2 0 1] HIT
+  ref 3: [2 0 3] FAULT (evict 1)
+  ref 0: [2 0 3] HIT
+  ref 4: [2 4 3] FAULT (evict 0)
+  ref 2: [2 4 3] HIT
+  ref 3: [2 4 3] HIT
+  ref 0: [2 0 3] FAULT (evict 4)
+  ref 3: [2 0 3] HIT
+  ref 2: [2 0 3] HIT
+  ref 1: [2 0 1] FAULT (evict 3)
+  ref 2: [2 0 1] HIT
+  ref 0: [2 0 1] HIT
+  ref 1: [2 0 1] HIT
+  ref 7: [7 0 1] FAULT (evict 2)
+  ref 0: [7 0 1] HIT
+  ref 1: [7 0 1] HIT
+RESULT Optimal frames=3 refs=20 faults=9 hits=11
+REPLACE Clock frames=3
+  ref 7: [7 - -] FAULT
+  ref 0: [7 0 -] FAULT
+  ref 1: [7 0 1] FAULT
+  ref 2: [2 0 1] FAULT (evict 7)
+  ref 0: [2 0 1] HIT
+  ref 3: [2 0 3] FAULT (evict 1)
+  ref 0: [2 0 3] HIT
+  ref 4: [4 0 3] FAULT (evict 2)
+  ref 2: [4 2 3] FAULT (evict 0)
+  ref 3: [4 2 3] HIT
+  ref 0: [4 2 0] FAULT (evict 3)
+  ref 3: [3 2 0] FAULT (evict 4)
+  ref 2: [3 2 0] HIT
+  ref 1: [3 1 0] FAULT (evict 2)
+  ref 2: [3 1 2] FAULT (evict 0)
+  ref 0: [0 1 2] FAULT (evict 3)
+  ref 1: [0 1 2] HIT
+  ref 7: [0 7 2] FAULT (evict 1)
+  ref 0: [0 7 2] HIT
+  ref 1: [0 7 1] FAULT (evict 2)
+RESULT Clock frames=3 refs=20 faults=14 hits=6
+COMPARE frames=3 refs=20
+  FIFO     faults=15
+  LRU      faults=12
+  Optimal  faults=9
+  Clock    faults=14

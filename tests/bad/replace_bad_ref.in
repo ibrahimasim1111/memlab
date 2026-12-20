@@ -1,0 +1,4 @@
+MODE replace
+ALGO lru
+FRAMES 3
+REFS 1 x 3

@@ -1,0 +1,17 @@
+# Contiguous allocation, same workload for every algorithm
+MODE contig
+ARENA 980
+ALGO first
+ALLOC A 100
+ALLOC B 200
+ALLOC C 100
+ALLOC D 300
+ALLOC E 100
+FREE B
+FREE D
+ALLOC X 150
+ALLOC Y 50
+ALLOC Z 400
+FREE A
+FREE A
+ALLOC A 100

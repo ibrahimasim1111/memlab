@@ -1,0 +1,3 @@
+MODE replace
+ALGO fifo
+FRAMES 3

@@ -33,3 +33,17 @@ test('JWT and password', () => {
   assert.throws(() => auth.verify(t, 'x'.repeat(32)), { status: 401 });
   assert.ok(auth.checkPassword('secret123', auth.hashPassword('secret123')));
 });
+
+// Sprint 3: extra fields the frontend uses to draw the views.
+test('paging result lists the preloaded pages the core accepted', async () => {
+  const r = await runCore(toInput({ mode: 'paging', pageSize: 256, pages: 8, frames: 4, tlb: 2,
+    maps: [{ page: 0, frame: 2 }, { page: 1, frame: 2 }], accesses: [10] }));
+  assert.deepEqual(r.preload, [{ page: 0, frame: 2 }]); // page 1 -> frame 2 is rejected (frame in use)
+  assert.equal(r.steps[0].frame, 2);
+});
+test('contig step has op, id, size and address', async () => {
+  const r = await runCore(toInput({ mode: 'contig', arena: 100, algo: 'best', ops: [{ op: 'alloc', id: 'A', size: 30 }, { op: 'free', id: 'A' }] }));
+  assert.deepEqual([r.steps[0].op, r.steps[0].id, r.steps[0].size, r.steps[0].at], ['alloc', 'A', 30, 0]);
+  assert.deepEqual([r.steps[1].op, r.steps[1].id, r.steps[1].ok], ['free', 'A', true]);
+  assert.deepEqual(r.steps[1].map, [{ id: 'free', start: 0, end: 99 }]);
+});

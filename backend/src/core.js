@@ -63,6 +63,7 @@ function toInput(body) {
 function parse(text) {
   const steps = [];
   const results = [];
+  const preload = []; // paging: MAP lines the core accepted (Sprint 3, for the page table view)
   let algo = null;
   for (const line of text.split('\n')) {
     let m;
@@ -75,8 +76,14 @@ function parse(text) {
     else if ((m = line.match(/^\s+map: (.*)/)) && steps.length)
       steps[steps.length - 1].map = [...m[1].matchAll(/\[(\S+) (\d+)-(\d+)\]/g)]
         .map((x) => ({ id: x[1], start: +x[2], end: +x[3] }));
-    else if (/^(ALLOC|FREE) /.test(line) && line.includes('->'))
-      steps.push({ text: line, ok: !/FAILED|REJECTED/.test(line) });
+    else if ((m = line.match(/^(ALLOC|FREE) (\S+)(?: (\d+))? -> (.*)/))) {
+      // Sprint 3: structured fields so the frontend can draw the memory map.
+      const at = m[4].match(/at (\d+)/);
+      const prev = steps.length ? steps[steps.length - 1].map : undefined;
+      steps.push({ text: line, op: m[1].toLowerCase(), id: m[2], size: m[3] === undefined ? null : +m[3],
+        at: at ? +at[1] : null, ok: !/FAILED|REJECTED/.test(m[4]), map: prev });
+    }
+    else if ((m = line.match(/^MAP page (\d+) -> frame (\d+)/))) preload.push({ page: +m[1], frame: +m[2] });
     else if (/^ACCESS /.test(line)) {
       const p = line.match(/page (\d+) offset (\d+)/);
       const f = line.match(/frame (\d+)/);
@@ -91,7 +98,7 @@ function parse(text) {
   const at = text.indexOf('\nSTATS ');
   if (at >= 0)
     for (const m of text.slice(at).matchAll(/([a-z_\/]+)=([\d.]+)/g)) stats[m[1]] = +m[2];
-  return { steps, results, stats, raw: text };
+  return { steps, results, stats, preload, raw: text };
 }
 
 function runCore(input, { bin = BIN, timeoutMs = 5000 } = {}) {

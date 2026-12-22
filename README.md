@@ -1,8 +1,16 @@
 # MemLab
 
+[![CI](https://github.com/ibrahimasim1111/memlab/actions/workflows/ci.yml/badge.svg)](https://github.com/ibrahimasim1111/memlab/actions/workflows/ci.yml)
+
 A memory management visualiser for OS students: step through contiguous allocation, paging with a TLB, and page replacement.
 
-Live: _(Sprint 3)_  Demo video: _(Sprint 3)_
+Live: _(Sprint 4)_  Demo video: _(Sprint 4)_
+
+![Page replacement screen](docs/screenshots/main.png)
+
+| Paging + TLB | Contiguous allocation | Phone |
+|---|---|---|
+| ![Paging](docs/screenshots/paging.png) | ![Allocation](docs/screenshots/allocation.png) | ![Phone](docs/screenshots/phone.png) |
 
 ## Features
 **Sprint 1: OS core**
@@ -19,9 +27,18 @@ Live: _(Sprint 3)_  Demo video: _(Sprint 3)_
 - OpenAPI documentation in `docs/openapi.json`
 - CI builds the core and runs the backend tests on every pull request
 
+**Sprint 3: Complete app**
+- React (Vite) frontend with login/register and five screens: Page replacement, Paging + TLB, Allocation, History, Saved traces
+- Step-by-step player (first, back, play, next, last, slider) on every simulator screen
+- Page replacement: frame table per reference, hit/fault counters, compare all four algorithms, one-click Belady check, and a **predict mode** that asks the student hit or fault (and which page is evicted) before each step
+- Paging: address split (page + offset), TLB hit/miss, page table, physical frames after each access
+- Allocation: animated memory map with holes, external fragmentation per step
+- Loading, empty and error states on every screen; works on a phone screen
+- `docker compose up --build` starts the whole stack; CI runs core, backend, frontend tests and a Docker smoke test on every PR
+
 ## Architecture
 ```
-Frontend (React, Sprint 3)
+Frontend (React + Vite, served by nginx in Docker; /api is forwarded to the backend)
       |  HTTPS / JSON
 Backend  (Node.js + Express: auth, validation, REST)
       |  fork/execve, text over stdin/stdout        |  Firebase Admin SDK
@@ -163,6 +180,15 @@ POST /api/simulate
 ```
 
 ## Run it locally
+**Everything with Docker (one command)**
+```
+git clone https://github.com/ibrahimasim1111/memlab && cd memlab
+cp .env.example .env              # set JWT_SECRET; put the Firebase key in secrets/serviceAccount.json
+docker compose up --build         # open http://localhost:8080, log in demo@memlab.test / demo12345
+STORE=memory docker compose up --build   # quick demo without Firebase (data is lost on stop)
+```
+**Frontend without Docker**: start the backend (below), then `cd frontend && npm install && npm run dev` and open http://localhost:5173. Tests: `npm test`.
+
 **OS core**
 ```
 make            # builds build/memlab-core and build/memlab-run
@@ -178,7 +204,7 @@ Input format: see [docs/INPUT_FORMAT.md](docs/INPUT_FORMAT.md). Demo script: [do
 make
 cd backend
 npm install
-cp .env.example .env          # set JWT_SECRET, put serviceAccount.json in backend/
+cp .env.example .env          # set JWT_SECRET, put the key in secrets/serviceAccount.json
 npm test                      # core, JWT and password tests
 npm run test:api              # API test
 node --env-file=.env src/seed.js
@@ -190,18 +216,18 @@ Demo: log in as `demo@memlab.test` / `demo12345`, then send a request to `/api/s
 Belady's anomaly (FIFO, 1 2 3 4 1 2 5 1 2 3 4 5): 9 faults with 3 frames, 10 faults with 4 frames. The same numbers come back through the API (`POST /api/simulate`).
 
 ## Tech stack
-C (gnu11), GNU Make, Node.js + Express, Firebase Firestore, JWT, GitHub Actions. (React and Docker arrive in Sprint 3.)
+C (gnu11), GNU Make, Node.js + Express, Firebase Firestore, JWT, React 18 + Vite + React Router, Vitest, nginx, Docker Compose, GitHub Actions. Starter: Vite React template.
 
 ## Team
 | Name | Roll No. | Built | GitHub |
 |---|---|---|---|
-| Muhammad Noman Ismail | F2024266490 | Contiguous allocation; core runner and API routes | [@M-Noman-Ismail](https://github.com/M-Noman-Ismail) |
-| Muhammad Ibrahim Asim | F2024266475 | Paging, page table, TLB; Firestore database, seed and rules | [@ibrahimasim1111](https://github.com/ibrahimasim1111) |
-| Muhammad Furqan Shahid | F2024266458 | Page replacement, Makefile, CI; login and JWT | [@mfurqanshahid62](https://github.com/mfurqanshahid62) |
-| Attiqa Riaz | F2024266115 | Runner, bad-input handling, docs; API tests and documentation | [@f2024266115-atii](https://github.com/f2024266115-atii) |
+| Muhammad Noman Ismail | F2024266490 | Contiguous allocation; core runner and API routes; Allocation, History and Saved traces screens | [@M-Noman-Ismail](https://github.com/M-Noman-Ismail) |
+| Muhammad Ibrahim Asim | F2024266475 | Paging, page table, TLB; Firestore database, seed and rules; Paging screen and Docker Compose | [@ibrahimasim1111](https://github.com/ibrahimasim1111) |
+| Muhammad Furqan Shahid | F2024266458 | Page replacement, Makefile, CI; login and JWT; Page replacement screen with predict mode, CI for Sprint 3 | [@mfurqanshahid62](https://github.com/mfurqanshahid62) |
+| Attiqa Riaz | F2024266115 | Runner, bad-input handling, docs; API tests and documentation; frontend base, login screen, tests | [@f2024266115-atii](https://github.com/f2024266115-atii) |
 
 ## AI usage
-An AI assistant (Claude) generated the first version of the Sprint 1 core, tests and docs, and helped write the Sprint 2 backend, tests, API documentation and setup guides. The team reviews, tests and must be able to explain every line.
+An AI assistant (Claude) generated the first version of the Sprint 1 core, tests and docs, helped write the Sprint 2 backend, tests, API documentation and setup guides, and the first version of the Sprint 3 frontend, Docker files and CI. The team reviews, tests and must be able to explain every line.
 
 ## Licence
 MIT, see [LICENSE](LICENSE).

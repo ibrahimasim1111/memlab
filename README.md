@@ -181,7 +181,7 @@ C (gnu11) · GNU Make · Node.js 22 · Express · Firebase Firestore · JWT · R
 
 | Name | Roll No. | Built | GitHub |
 |---|---|---|---|
-| Muhammad Noman Ismail | F2024266490 | Contiguous allocation; core runner and API routes; Allocation, History and Saved traces screens | [@M-Noman-Ismail](https://github.com/M-Noman-Ismail) |
+| Muhammad Noman Ismail | F2024266490 | Contiguous allocation; core runner and API routes; frontend base and login, Allocation, History and Saved traces screens | [@M-Noman-Ismail](https://github.com/M-Noman-Ismail) |
 | Muhammad Ibrahim Asim | F2024266475 | Paging, page table, TLB; Firestore database, seed and rules; Paging screen and Docker Compose | [@ibrahimasim1111](https://github.com/ibrahimasim1111) |
 | Muhammad Furqan Shahid | F2024266458 | Page replacement, Makefile, CI; login and JWT; Page replacement screen with predict mode | [@mfurqanshahid62](https://github.com/mfurqanshahid62) |
 | Attiqa Riaz | F2024266115 | Runner, bad-input handling, docs; API tests and documentation | [@f2024266115-atii](https://github.com/f2024266115-atii) |

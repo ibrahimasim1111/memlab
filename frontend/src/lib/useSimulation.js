@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { getRun, simulate } from '../api';
+import { workloadFromHash } from './share';
 
 // Shared logic for the three simulator screens:
 // run a request, keep loading/error state, and open a run or trace sent from History / Saved traces.
@@ -25,10 +26,16 @@ export function useSimulation(onLoadRequest) {
     }
   }, []);
 
-  // History sends { runId }, Saved traces sends { request }.
+  // History sends { runId }, Saved traces sends { request }, a share link has the workload after "#".
   useEffect(() => {
     const st = location.state || {};
     if (st.request && onLoadRequest) onLoadRequest(st.request);
+    try {
+      const shared = workloadFromHash(location.hash);
+      if (shared && onLoadRequest) onLoadRequest(shared); // fills the form, the user presses Run
+    } catch (err) {
+      setError(err);
+    }
     if (!st.runId) return;
     setLoading(true);
     setError(null);

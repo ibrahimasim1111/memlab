@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useAuth } from './auth';
 import Layout from './components/Layout';
 import Login from './pages/Login';
@@ -11,7 +11,9 @@ import Traces from './pages/Traces';
 // Only logged-in users see the app; everyone else is sent to /login.
 function Private({ children }) {
   const { token } = useAuth();
-  return token ? children : <Navigate to="/login" replace />;
+  const location = useLocation();
+  // Remember the page, so a share link still opens after logging in.
+  return token ? children : <Navigate to="/login" replace state={{ from: location }} />;
 }
 
 export default function App() {

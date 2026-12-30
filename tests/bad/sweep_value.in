@@ -1,0 +1,5 @@
+MODE replace
+ALGO fifo
+FRAMES 3
+SWEEP 4
+REFS 1 2 3

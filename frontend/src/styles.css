@@ -77,6 +77,14 @@ table { border-collapse: collapse; }
 .bar { height: 16px; background: var(--primary); border-radius: 4px; min-width: 2px; }
 .belady { border-left: 4px solid var(--muted); }
 .belady.anomaly { border-left-color: var(--bad); background: #fff7f7; }
+.graph { width: 100%; max-width: 560px; display: block; font-size: 12px; }
+.graph text { fill: var(--muted); }
+.graph .axis { stroke: #9ca3af; }
+.graph .line { fill: none; stroke-width: 3; }
+.graph .fifo { stroke: var(--bad); } .graph .lru { stroke: var(--primary); stroke-dasharray: 6 4; }
+.dot-fifo { fill: var(--bad); } .dot-lru { fill: var(--primary); }
+.key { display: inline-block; width: 18px; height: 0; border-top: 3px solid var(--bad); vertical-align: middle; margin: 0 2px 0 10px; }
+.key.lru { border-top: 3px dashed var(--primary); }
 .predict { background: #f9fafb; border-radius: 10px; padding: 10px 12px; margin: 8px 0; }
 
 .translate { background: #f9fafb; border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }

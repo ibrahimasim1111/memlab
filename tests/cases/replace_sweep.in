@@ -1,0 +1,6 @@
+# Sprint 4: FIFO goes up from 9 to 10 faults at 4 frames, LRU and Optimal never go up
+MODE replace
+ALGO all
+FRAMES 7
+SWEEP
+REFS 1 2 3 4 1 2 5 1 2 3 4 5

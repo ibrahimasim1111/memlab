@@ -47,3 +47,13 @@ test('contig step has op, id, size and address', async () => {
   assert.deepEqual([r.steps[1].op, r.steps[1].id, r.steps[1].ok], ['free', 'A', true]);
   assert.deepEqual(r.steps[1].map, [{ id: 'free', start: 0, end: 99 }]);
 });
+
+// Sprint 4: one core run gives the faults for 1..N frames (Belady graph).
+test('sweep gives faults for every number of frames and no steps', async () => {
+  const r = await runCore(toInput({ mode: 'replace', algo: 'fifo', frames: 5, sweep: true, refs }));
+  assert.deepEqual(r.results.map((x) => [x.frames, x.faults]), [[1, 12], [2, 12], [3, 9], [4, 10], [5, 5]]);
+  assert.equal(r.steps.length, 0);
+  assert.ok(r.coreMs > 0);
+  assert.throws(() => toInput({ mode: 'replace', algo: 'fifo', frames: 17, sweep: true, refs }), { status: 400 });
+  assert.throws(() => toInput({ mode: 'replace', algo: 'fifo', frames: 3, sweep: 'yes', refs }), { status: 400 });
+});

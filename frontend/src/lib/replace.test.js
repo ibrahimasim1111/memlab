@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { checkGuess, groupByAlgo } from './replace';
+import { checkGuess, findAnomalies, groupByAlgo, sweepRows } from './replace';
 
 const result = {
   steps: [
@@ -21,4 +21,14 @@ test('checks a prediction', () => {
   expect(checkGuess({ hit: false, evicted: 3 }, { hit: false, evicted: 3 })).toBe(true);
   expect(checkGuess({ hit: false, evicted: 2 }, { hit: false, evicted: 3 })).toBe(false);
   expect(checkGuess({ hit: false }, { hit: false, evicted: null })).toBe(true);
+});
+
+test('Belady graph: rows per frame count and where the faults go up', () => {
+  const rows = sweepRows([
+    { algo: 'FIFO', frames: 3, faults: 9 }, { algo: 'FIFO', frames: 4, faults: 10 },
+    { algo: 'LRU', frames: 3, faults: 10 }, { algo: 'LRU', frames: 4, faults: 8 },
+  ]);
+  expect(rows).toEqual([{ frames: 3, FIFO: 9, LRU: 10 }, { frames: 4, FIFO: 10, LRU: 8 }]);
+  expect(findAnomalies(rows, 'FIFO').map((x) => [x.from.frames, x.to.frames])).toEqual([[3, 4]]);
+  expect(findAnomalies(rows, 'LRU')).toEqual([]);
 });

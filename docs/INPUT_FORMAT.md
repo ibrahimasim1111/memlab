@@ -26,5 +26,6 @@ MODE replace
 ALGO fifo|lru|optimal|clock|all
 FRAMES <1..64>
 REFS <page> <page> ...        # may repeat on several lines
+SWEEP                         # optional: repeat with 1, 2, ... FRAMES frames, prints only RESULT lines
 ```
 Optimal ties go to the lowest frame number. Clock sets the reference bit to 1 on load and on hit.

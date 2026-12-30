@@ -2,8 +2,9 @@ import { useMemo, useState } from 'react';
 import { simulate } from '../api';
 import { parseNumbers } from '../lib/input';
 import { useSimulation } from '../lib/useSimulation';
-import { groupByAlgo, checkGuess } from '../lib/replace';
+import { groupByAlgo, checkGuess, sweepRows } from '../lib/replace';
 import StepControls from '../components/StepControls';
+import BeladyGraph from '../components/BeladyGraph';
 import SaveTrace from '../components/SaveTrace';
 import { Empty, ErrorBox, Spinner, Stat } from '../components/ui';
 
@@ -54,17 +55,15 @@ export default function Replace() {
     }
   }
 
-  // Belady's anomaly check: FIFO with N and N+1 frames on the same string.
+  // Belady's anomaly check: one request, the core repeats the string with 1, 2, ... frames.
   async function onBelady() {
     setFormError(null);
     try {
       const req = buildRequest();
       setBelady({ busy: true, data: null, error: null });
-      const [a, b] = await Promise.all([
-        simulate({ ...req, algo: 'fifo' }),
-        simulate({ ...req, algo: 'fifo', frames: req.frames + 1 }),
-      ]);
-      setBelady({ busy: false, error: null, data: { n: req.frames, a: a.result.results[0].faults, b: b.result.results[0].faults } });
+      const upTo = Math.min(Math.max(7, req.frames + 1), 16);
+      const { result: data } = await simulate({ ...req, algo: 'all', frames: upTo, sweep: true });
+      setBelady({ busy: false, data, error: null });
     } catch (err) {
       setBelady({ busy: false, data: null, error: err });
     }
@@ -115,7 +114,7 @@ export default function Replace() {
         <div className="row">
           <button disabled={loading}>{loading ? 'Running…' : 'Run'}</button>
           <button type="button" className="secondary" onClick={onBelady} disabled={belady.busy}>
-            {belady.busy ? 'Checking…' : `Belady check (FIFO ${frames} vs ${Number(frames) + 1} frames)`}
+            {belady.busy ? 'Checking…' : 'Belady check (graph)'}
           </button>
           <label className="check">
             <input type="checkbox" checked={predict} onChange={(e) => { setPredict(e.target.checked); setStep(0); setScore({ right: 0, total: 0, last: null }); }} />
@@ -126,18 +125,14 @@ export default function Replace() {
       {request && <div className="card"><SaveTrace request={request} /></div>}
 
       <ErrorBox error={belady.error} />
-      {belady.data && (
-        <div className={`card belady ${belady.data.b > belady.data.a ? 'anomaly' : ''}`}>
-          FIFO with {belady.data.n} frames: <b>{belady.data.a} faults</b> · with {belady.data.n + 1} frames: <b>{belady.data.b} faults</b>.{' '}
-          {belady.data.b > belady.data.a
-            ? "More frames gave more faults: this is Belady's anomaly."
-            : 'No anomaly on this string (more frames did not add faults).'}
-        </div>
-      )}
+      {belady.data && <BeladyGraph rows={sweepRows(belady.data.results)} coreMs={belady.data.coreMs} />}
 
       <ErrorBox error={error} />
       {loading && <Spinner label="Running the simulation…" />}
       {!loading && !result && !error && <Empty title="No simulation yet">Pick a preset or type a reference string, then press Run.</Empty>}
+
+      {/* A Belady check opened again from History has results but no steps. */}
+      {!loading && result && steps.length === 0 && <BeladyGraph rows={sweepRows(result.results)} coreMs={result.coreMs} />}
 
       {!loading && current && (
         <div className="card">

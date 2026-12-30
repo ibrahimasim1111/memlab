@@ -7,7 +7,9 @@
 enum { FIFO, LRU, OPT, CLOCK, NALGO };
 static const char *NAME[NALGO] = {"FIFO", "LRU", "Optimal", "Clock"};
 
-static int simulate(Ctx *c, int algo, int nframes, const long *refs, size_t nrefs, long *faults_out)
+/* show_steps = 0 prints only the RESULT line (used by SWEEP). */
+static int simulate(Ctx *c, int algo, int nframes, const long *refs, size_t nrefs, int show_steps,
+                    long *faults_out)
 {
     long *frame = malloc((size_t)nframes * sizeof(long));
     long *last = calloc((size_t)nframes, sizeof(long));
@@ -24,7 +26,8 @@ static int simulate(Ctx *c, int algo, int nframes, const long *refs, size_t nref
     int fifo_ptr = 0, hand = 0;
     long faults = 0, hits = 0;
 
-    fprintf(c->out, "REPLACE %s frames=%d\n", NAME[algo], nframes);
+    if (show_steps)
+        fprintf(c->out, "REPLACE %s frames=%d\n", NAME[algo], nframes);
     for (size_t t = 0; t < nrefs; t++) {
         long pg = refs[t];
         int where = -1;
@@ -88,6 +91,8 @@ static int simulate(Ctx *c, int algo, int nframes, const long *refs, size_t nref
             else
                 snprintf(note, sizeof note, "FAULT");
         }
+        if (!show_steps)
+            continue;
         fprintf(c->out, "  ref %ld: [", pg);
         for (int i = 0; i < nframes; i++) {
             if (frame[i] < 0)
@@ -112,6 +117,7 @@ int replace_run(Ctx *c)
     char *tok[MAXLINE / 2];
     long nframes = 0;
     int algo = -1; /* -1 unset, NALGO = all */
+    int sweep = 0; /* 1 = repeat with 1, 2, ... FRAMES frames */
     long *refs = NULL;
     size_t nrefs = 0, cap = 0;
     int rc = 0, r;
@@ -140,6 +146,13 @@ int replace_run(Ctx *c)
                 rc = 2;
                 goto done;
             }
+        } else if (!strcasecmp(tok[0], "SWEEP")) {
+            if (n != 1) {
+                ERR(c, "SWEEP takes no value");
+                rc = 2;
+                goto done;
+            }
+            sweep = 1;
         } else if (!strcasecmp(tok[0], "REFS")) {
             for (int i = 1; i < n; i++) {
                 long v;
@@ -185,13 +198,16 @@ int replace_run(Ctx *c)
         long f[NALGO] = {0};
         int lo = algo == NALGO ? 0 : algo, hi = algo == NALGO ? NALGO - 1 : algo;
         for (int a = lo; a <= hi; a++) {
-            int e = simulate(c, a, (int)nframes, refs, nrefs, &f[a]);
-            if (e) {
-                rc = e;
-                goto done;
+            /* Normal run: only FRAMES frames. Sweep: 1, 2, ... FRAMES frames. */
+            for (int k = sweep ? 1 : (int)nframes; k <= nframes; k++) {
+                int e = simulate(c, a, k, refs, nrefs, !sweep, &f[a]);
+                if (e) {
+                    rc = e;
+                    goto done;
+                }
             }
         }
-        if (algo == NALGO) {
+        if (algo == NALGO && !sweep) {
             fprintf(c->out, "COMPARE frames=%ld refs=%zu\n", nframes, nrefs);
             for (int a = 0; a < NALGO; a++)
                 fprintf(c->out, "  %-8s faults=%ld\n", NAME[a], f[a]);

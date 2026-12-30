@@ -53,6 +53,12 @@ function toInput(body) {
   } else {
     out.push(`ALGO ${oneOf(b.algo, 'algo', ['fifo', 'lru', 'optimal', 'clock', 'all'])}`);
     out.push(`FRAMES ${int(b.frames, 'frames', 1, 64)}`);
+    // Sprint 4: sweep = run with 1, 2, ... frames in one go (Belady graph).
+    if (b.sweep !== undefined && typeof b.sweep !== 'boolean') throw bad('sweep must be true or false');
+    if (b.sweep) {
+      int(b.frames, 'frames (with sweep)', 1, 16);
+      out.push('SWEEP');
+    }
     const refs = list(b.refs, 'refs', 1000).map((r) => int(r, 'ref', 0, 1000000));
     for (let i = 0; i < refs.length; i += 50) out.push(`REFS ${refs.slice(i, i + 50).join(' ')}`);
   }
@@ -71,8 +77,8 @@ function parse(text) {
     else if ((m = line.match(/^\s+ref (\d+): \[(.*)\] (HIT|FAULT)(?: \(evict (\d+)\))?/)))
       steps.push({ algo, ref: +m[1], frames: m[2].split(' ').map((x) => (x === '-' ? null : +x)),
         hit: m[3] === 'HIT', evicted: m[4] === undefined ? null : +m[4] });
-    else if ((m = line.match(/^RESULT (\w+) .*faults=(\d+) hits=(\d+)/)))
-      results.push({ algo: m[1], faults: +m[2], hits: +m[3] });
+    else if ((m = line.match(/^RESULT (\w+) frames=(\d+) .*faults=(\d+) hits=(\d+)/)))
+      results.push({ algo: m[1], frames: +m[2], faults: +m[3], hits: +m[4] });
     else if ((m = line.match(/^\s+map: (.*)/)) && steps.length)
       steps[steps.length - 1].map = [...m[1].matchAll(/\[(\S+) (\d+)-(\d+)\]/g)]
         .map((x) => ({ id: x[1], start: +x[2], end: +x[3] }));
@@ -103,6 +109,7 @@ function parse(text) {
 
 function runCore(input, { bin = BIN, timeoutMs = 5000 } = {}) {
   return new Promise((resolve, reject) => {
+    const started = process.hrtime.bigint(); // Sprint 4: measure the core on this server
     const child = spawn(bin, [], { timeout: timeoutMs, killSignal: 'SIGKILL' });
     let out = '';
     let err = '';
@@ -114,7 +121,7 @@ function runCore(input, { bin = BIN, timeoutMs = 5000 } = {}) {
     child.stdin.on('error', () => {}); // child may exit before reading all input
     child.on('error', () => reject(new ApiError(500, 'CORE_UNAVAILABLE', 'simulation core could not start')));
     child.on('close', (code, signal) => {
-      if (code === 0) resolve(parse(out));
+      if (code === 0) resolve({ ...parse(out), coreMs: Number(process.hrtime.bigint() - started) / 1e6 });
       else if (code === 2) reject(bad(err.trim()));
       else if (signal || code === 124) reject(new ApiError(504, 'CORE_TIMEOUT', 'simulation was stopped (too long or too large)'));
       else reject(new ApiError(500, 'CORE_FAILED', 'simulation core failed'));

@@ -2,9 +2,12 @@
  "openapi": "3.0.3",
  "info": {
   "title": "MemLab API",
-  "version": "0.2.0"
+  "version": "1.0.0"
  },
  "servers": [
+  {
+   "url": "http://localhost:8080"
+  },
   {
    "url": "http://localhost:3000"
   }
@@ -18,6 +21,16 @@
   }
  },
  "paths": {
+  "/api/health": {
+   "get": {
+    "summary": "Health check (no login)",
+    "responses": {
+     "200": {
+      "description": "{\"ok\":true}"
+     }
+    }
+   }
+  },
   "/api/auth/register": {
    "post": {
     "summary": "Register",
@@ -89,24 +102,52 @@
      "required": true,
      "content": {
       "application/json": {
-       "example": {
-        "mode": "replace",
-        "algo": "fifo",
-        "frames": 3,
-        "refs": [
-         1,
-         2,
-         3,
-         4,
-         1,
-         2,
-         5,
-         1,
-         2,
-         3,
-         4,
-         5
-        ]
+       "examples": {
+        "normal": {
+         "summary": "One algorithm, every step",
+         "value": {
+          "mode": "replace",
+          "algo": "fifo",
+          "frames": 3,
+          "refs": [
+           1,
+           2,
+           3,
+           4,
+           1,
+           2,
+           5,
+           1,
+           2,
+           3,
+           4,
+           5
+          ]
+         }
+        },
+        "sweep": {
+         "summary": "Belady graph: 1 to 7 frames, results only (max 16)",
+         "value": {
+          "mode": "replace",
+          "algo": "all",
+          "frames": 7,
+          "refs": [
+           1,
+           2,
+           3,
+           4,
+           1,
+           2,
+           5,
+           1,
+           2,
+           3,
+           4,
+           5
+          ],
+          "sweep": true
+         }
+        }
        }
       }
      }

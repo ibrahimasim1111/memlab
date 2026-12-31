@@ -15,7 +15,9 @@ powered by a real OS core written in C.
 ![Docker](https://img.shields.io/badge/run-docker%20compose-2496ED?logo=docker&logoColor=white)
 ![License](https://img.shields.io/badge/licence-MIT-green)
 
-**Live:** _coming in Sprint 4_ · **Demo video:** _coming in Sprint 4_
+**Live:** LIVE_URL_HERE · **Demo video:** VIDEO_URL_HERE
+
+Demo account: `demo@memlab.test` / `demo12345` (the free host sleeps, the first visit can take a minute)
 
 <img src="docs/screenshots/main.png" alt="Page replacement screen" width="850">
 
@@ -32,7 +34,8 @@ powered by a real OS core written in C.
 ## ✨ Features
 
 - **Page replacement:** FIFO, LRU, Optimal and Clock, with a frame table per reference, hit and fault counters, and a comparison of all four algorithms
-- **Belady check:** one click runs FIFO with N and N+1 frames (9 vs 10 faults on `1 2 3 4 1 2 5 1 2 3 4 5`)
+- **Belady graph:** one click runs all four algorithms with 1 to 7 frames and marks where FIFO gets worse (9 → 10 faults on `1 2 3 4 1 2 5 1 2 3 4 5`)
+- **Share links:** send a saved workload to a classmate as a link, it opens with the form filled in
 - **Predict mode:** before each step the student guesses *hit or fault* and *which page is evicted*, and is scored
 - **Paging:** logical address split into page and offset, TLB hit or miss, page table and physical frames after every access
 - **Contiguous allocation:** First, Best, Worst and Next Fit on an animated memory map, with holes and external fragmentation per step
@@ -46,7 +49,7 @@ powered by a real OS core written in C.
 | 1 | OS core runs on its own | C core with all 3 modes, `memlab-run` (fork/execve/waitpid + timeout), 29 tests, valgrind clean, CI | `v0.1` |
 | 2 | One request end to end | Express REST API, auth, validation, Firestore schema/rules/seed, OpenAPI | `v0.2` |
 | 3 | A product someone can use | React frontend (5 screens), Docker Compose, nginx, tests for core, API and frontend in CI | `v0.3` |
-| 4 | Live and defended | Public URL, final demo with measured results | `v1.0` |
+| 4 | Live and defended | Public URL (one container), Belady graph, share links, live check, final demo with measured results | `v1.0` |
 
 ## 🏗️ Architecture
 
@@ -125,11 +128,19 @@ All routes except register, login and health need `Authorization: Bearer <token>
 
 Errors always look like `{"error":{"code":"VALIDATION","message":"..."}}`.
 
+Put it online: [docs/DEPLOY.md](docs/DEPLOY.md).
+
 ## 🗄️ Database
 
 Firebase Firestore with three related collections: `users`, `traces` (userId → users) and `runs` (userId → users). See [db/schema.md](db/schema.md). The rules in [db/firestore.rules](db/firestore.rules) block direct access, so only the backend can read and write.
 
 ## 📊 Results
+
+<img src="docs/screenshots/belady.png" alt="Belady graph" width="600">
+
+**Measured on the live server** (Actions > Live check):
+
+LIVE_RESULTS_HERE
 
 **Belady's anomaly** (FIFO on `1 2 3 4 1 2 5 1 2 3 4 5`): **9 faults with 3 frames, 10 faults with 4 frames**, through the core, the API and the app.
 
@@ -142,7 +153,7 @@ Textbook string (20 refs, 3 frames): FIFO 15 · LRU 12 · Optimal 9 · Clock 14 
 git clone https://github.com/ibrahimasim1111/memlab && cd memlab
 cp .env.example .env                    # set JWT_SECRET
 # put the Firebase key at secrets/serviceAccount.json (never commit it)
-docker compose up --build               # open http://localhost:8080
+docker compose up --build               # open http://localhost:8080 (port busy? WEB_PORT=9090 in .env)
 ```
 Log in with `demo@memlab.test` / `demo12345`. No Firebase key? Run `STORE=memory docker compose up --build` (data is lost on stop).
 
@@ -171,24 +182,26 @@ GitHub Actions runs on every pull request:
 | `core` | `make` with `-Werror`, 29 golden-output and bad-input tests, valgrind |
 | `backend` | core parser, JWT, passwords and the API routes |
 | `frontend` | Vitest unit tests and a production build |
-| `docker` | `docker compose up`, then logs in and runs Belady through nginx |
+| `docker` | `docker compose up`, then logs in and runs Belady through nginx; also builds and tests the public container |
+
+**Live check** (`.github/workflows/live-check.yml`) is started by hand. It logs in to the public site and measures the results shown above.
 
 ## 🧰 Tech stack
 
-C (gnu11) · GNU Make · Node.js 22 · Express · Firebase Firestore · JWT · React 18 · Vite · React Router · Vitest · nginx · Docker Compose · GitHub Actions. Starter: the Vite React template.
+C (gnu11) · GNU Make · Node.js 22 · Express · Firebase Firestore · JWT · React 18 · Vite · React Router · Vitest · nginx · Docker Compose · GitHub Actions · Render (public host). Starter: the Vite React template.
 
 ## 👥 Team
 
 | Name | Roll No. | Built | GitHub |
 |---|---|---|---|
-| Muhammad Noman Ismail | F2024266490 | Contiguous allocation; core runner and API routes; frontend base and login, Allocation, History and Saved traces screens | [@M-Noman-Ismail](https://github.com/M-Noman-Ismail) |
-| Muhammad Ibrahim Asim | F2024266475 | Paging, page table, TLB; Firestore database, seed and rules; Paging screen and Docker Compose | [@ibrahimasim1111](https://github.com/ibrahimasim1111) |
-| Muhammad Furqan Shahid | F2024266458 | Page replacement, Makefile, CI; login and JWT; Page replacement screen with predict mode | [@mfurqanshahid62](https://github.com/mfurqanshahid62) |
-| Attiqa Riaz | F2024266115 | Runner, bad-input handling, docs; API tests and documentation | [@f2024266115-atii](https://github.com/f2024266115-atii) |
+| Muhammad Noman Ismail | F2024266490 | Contiguous allocation; core runner and API routes; frontend base and login, Allocation, History and Saved traces screens; share links | [@M-Noman-Ismail](https://github.com/M-Noman-Ismail) |
+| Muhammad Ibrahim Asim | F2024266475 | Paging, page table, TLB; Firestore database, seed and rules; Paging screen and Docker Compose; public deployment | [@ibrahimasim1111](https://github.com/ibrahimasim1111) |
+| Muhammad Furqan Shahid | F2024266458 | Page replacement, Makefile, CI; login and JWT; Page replacement screen with predict mode; Belady sweep in the core and graph | [@mfurqanshahid62](https://github.com/mfurqanshahid62) |
+| Attiqa Riaz | F2024266115 | Runner, bad-input handling, docs; API tests, live check and documentation | [@f2024266115-atii](https://github.com/f2024266115-atii) |
 
 ## 🤖 AI usage
 
-An AI assistant (Claude) generated the first version of the Sprint 1 core, tests and docs, helped write the Sprint 2 backend, tests, API documentation and setup guides, and the first version of the Sprint 3 frontend, Docker files and CI. The team reviews, tests and must be able to explain every line.
+An AI assistant (Claude) generated the first version of the Sprint 1 core, tests and docs, helped write the Sprint 2 backend, tests, API documentation and setup guides, and the first version of the Sprint 3 frontend, Docker files and CI, and the first version of the Sprint 4 features, public container, live check and docs. The team reviews, tests and must be able to explain every line.
 
 ## 📄 Licence
 

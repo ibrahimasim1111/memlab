@@ -1,0 +1,22 @@
+# Run by hand: Actions > Live check > Run workflow, then type the public URL.
+name: Live check
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: Public URL, for example https://memlab.onrender.com
+        required: true
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Log in and measure on the live server
+        env:
+          SITE: ${{ inputs.url }}
+        run: |
+          set -o pipefail
+          node tools/check-live.mjs "$SITE" | tee "$GITHUB_STEP_SUMMARY"

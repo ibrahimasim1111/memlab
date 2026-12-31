@@ -1,18 +1,19 @@
 import { useState } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { login, register } from '../api';
 import { useAuth } from '../auth';
 import { ErrorBox } from '../components/ui';
 
 export default function Login() {
   const { token, signIn } = useAuth();
+  const from = useLocation().state?.from; // the page the user wanted before login
   const [mode, setMode] = useState('login'); // or 'register'
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
 
-  if (token) return <Navigate to="/" replace />;
+  if (token) return <Navigate to={from ? from.pathname + from.hash : '/'} replace />;
 
   async function submit(e) {
     e.preventDefault();

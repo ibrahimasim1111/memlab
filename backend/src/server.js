@@ -10,8 +10,8 @@ if (!secret || secret.length < 32) {
 }
 // Sprint 3: clear message instead of a Firebase stack trace when the key is missing.
 const key = process.env.GOOGLE_APPLICATION_CREDENTIALS;
-if (process.env.STORE !== 'memory' && (!key || !fs.existsSync(key))) {
-  console.error(`Firebase key not found at "${key}". Put serviceAccount.json in the secrets/ folder, or set STORE=memory for a demo without Firebase.`);
+if (process.env.STORE !== 'memory' && !process.env.FIREBASE_KEY && (!key || !fs.existsSync(key))) {
+  console.error(`Firebase key not found at "${key}". Put serviceAccount.json in the secrets/ folder, or paste it into FIREBASE_KEY, or set STORE=memory for a demo without Firebase.`);
   process.exit(1);
 }
 

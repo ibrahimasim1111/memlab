@@ -20,9 +20,11 @@ function memoryStore() {
 }
 
 function firestoreStore() {
-  const { initializeApp, applicationDefault } = require('firebase-admin/app');
+  const { initializeApp, applicationDefault, cert } = require('firebase-admin/app');
   const { getFirestore } = require('firebase-admin/firestore');
-  initializeApp({ credential: applicationDefault() });
+  // Laptop: the key is a file. Public host: the whole key is pasted into the FIREBASE_KEY variable.
+  const json = process.env.FIREBASE_KEY;
+  initializeApp({ credential: json ? cert(JSON.parse(json)) : applicationDefault() });
   const db = getFirestore();
   const row = (s) => ({ id: s.id, ...s.data() });
   return {

@@ -1,3 +1,4 @@
+const path = require('node:path');
 const express = require('express');
 const { ApiError, bad, toInput, runCore } = require('./core');
 const auth = require('./auth');
@@ -83,6 +84,13 @@ function createApp(store, secret) {
     res.status(204).end();
   }));
 
+  // Unknown /api routes give a JSON 404.
+  app.use('/api', (req, res, next) => next(new ApiError(404, 'NOT_FOUND', 'no such route')));
+  // Sprint 4: on the public host this server also sends the React app (one container, one URL).
+  if (process.env.PUBLIC_DIR) {
+    app.use(express.static(process.env.PUBLIC_DIR));
+    app.get('*', (req, res) => res.sendFile(path.join(process.env.PUBLIC_DIR, 'index.html'))); // /replace, /history, ...
+  }
   app.use((req, res, next) => next(new ApiError(404, 'NOT_FOUND', 'no such route')));
   app.use((err, req, res, next) => {
     const status = err.status || 500;

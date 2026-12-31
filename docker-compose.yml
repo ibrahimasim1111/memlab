@@ -1,5 +1,5 @@
 # One command starts everything:  docker compose up --build
-# Then open http://localhost:8080 and log in as demo@memlab.test / demo12345
+# Then open http://localhost:8080 (port busy? set WEB_PORT=9090 in .env) and log in as demo@memlab.test / demo12345
 services:
   backend:
     build:
@@ -19,7 +19,7 @@ services:
   frontend:
     build: ./frontend
     ports:
-      - "8080:80"
+      - "${WEB_PORT:-8080}:80"
     depends_on:
       backend:
         condition: service_healthy

@@ -56,3 +56,19 @@ jobs:
         if: failure()
         run: docker compose logs
       - run: docker compose down
+      # Sprint 4: the single container that runs on the public host
+      - name: Build the public container
+        run: docker build -t memlab .
+      - name: Smoke test the public container
+        run: |
+          docker run -d --name live -p 9000:10000 -e PORT=10000 -e STORE=memory \
+            -e JWT_SECRET=only-for-this-ci-test-0123456789abcdef memlab
+          for i in $(seq 30); do curl -fsS http://localhost:9000/api/health && break; sleep 1; done
+          curl -fsS http://localhost:9000/replace | grep -q '<div id="root">'
+          TOKEN=$(curl -fsS http://localhost:9000/api/auth/login -H 'content-type: application/json' \
+            -d '{"email":"demo@memlab.test","password":"demo12345"}' | node -pe 'JSON.parse(require("fs").readFileSync(0)).token')
+          curl -fsS http://localhost:9000/api/simulate -H "authorization: Bearer $TOKEN" -H 'content-type: application/json' \
+            -d '{"mode":"replace","algo":"fifo","frames":4,"refs":[1,2,3,4,1,2,5,1,2,3,4,5]}' | grep -q '"faults":10'
+      - name: Public container logs if it failed
+        if: failure()
+        run: docker logs live

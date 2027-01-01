@@ -1,5 +1,6 @@
 {
   "hosting": {
+    "site": "memlab-919f0",
     "public": "hosting/dist",
     "ignore": ["firebase.json", "**/.*"],
     "rewrites": [{ "source": "**", "destination": "/index.html" }],

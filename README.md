@@ -15,7 +15,7 @@ powered by a real OS core written in C.
 ![Docker](https://img.shields.io/badge/run-docker%20compose-2496ED?logo=docker&logoColor=white)
 ![License](https://img.shields.io/badge/licence-MIT-green)
 
-**Live:** LIVE_URL_HERE · **Demo video:** VIDEO_URL_HERE
+**Live:** https://memlab-919f0.web.app (no login, the C core runs in your browser, see [hosting/README.md](hosting/README.md)) · **Demo video:** VIDEO_URL_HERE
 
 Demo account: `demo@memlab.test` / `demo12345` (the free host sleeps, the first visit can take a minute)
 

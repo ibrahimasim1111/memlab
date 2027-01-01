@@ -1,5 +1,5 @@
 // Helpers for the allocation screen: colours and statistics for the memory map the core returned.
-const COLOURS = ['#2563eb', '#16a34a', '#d97706', '#9333ea', '#0891b2', '#dc2626', '#4f46e5', '#65a30d', '#c026d3', '#0d9488'];
+import { COLOURS } from './colours';
 
 export function colourFor(id) {
   let h = 0;

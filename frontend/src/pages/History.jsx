@@ -19,8 +19,8 @@ export default function History() {
 
   return (
     <section>
-      <h2>History</h2>
-      <p className="muted">Your last 100 runs. Open one to step through it again.</p>
+      <h1>History</h1>
+      <p className="lead">Your last 100 runs. Open one to step through it again.</p>
       <ErrorBox error={error} onRetry={load} />
       {!error && runs === null && <Spinner label="Loading your runs…" />}
       {runs && runs.length === 0 && (

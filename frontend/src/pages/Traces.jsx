@@ -46,8 +46,8 @@ export default function Traces() {
 
   return (
     <section>
-      <h2>Saved traces</h2>
-      <p className="muted">Workloads you saved with the "Save trace" box on each screen.</p>
+      <h1>Saved traces</h1>
+      <p className="lead">Workloads you saved with the "Save trace" box on each screen.</p>
       <ErrorBox error={error} onRetry={load} />
       {!error && traces === null && <Spinner label="Loading your traces…" />}
       {traces && traces.length === 0 && (

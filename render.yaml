@@ -1,0 +1,15 @@
+# Render blueprint: https://render.com/deploy?repo=https://github.com/ibrahimasim1111/memlab reads this file,
+# so nobody has to fill in the service settings by hand. The steps are in docs/DEPLOY.md.
+services:
+  - type: web
+    name: memlab
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    healthCheckPath: /api/health
+    envVars:
+      - key: JWT_SECRET
+        generateValue: true
+      - key: FIREBASE_KEY
+        sync: false # Render asks for it; paste all of serviceAccount.json, never commit it

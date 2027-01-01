@@ -15,11 +15,11 @@ export default function BeladyGraph({ rows, coreMs }) {
 
   return (
     <div className={`card belady ${anomalies.length ? 'anomaly' : ''}`}>
-      <h3>Belady check: page faults for 1 to {rows.length} frames</h3>
+      <h2>Belady check: page faults for 1 to {rows.length} frames</h2>
       {anomalies.length === 0 && <p>No anomaly on this string: more frames never added FIFO faults.</p>}
       {anomalies.map(({ from, to }) => (
         <p key={to.frames}>
-          FIFO with {from.frames} frames: <b>{from.FIFO} faults</b> · with {to.frames} frames: <b>{to.FIFO} faults</b>.
+          FIFO with {from.frames} frames: <b>{from.FIFO} faults</b>, with {to.frames} frames: <b>{to.FIFO} faults</b>.
           More frames gave more faults: this is Belady's anomaly.
         </p>
       ))}

@@ -52,9 +52,11 @@ export default function Contig() {
 
   return (
     <section>
-      <h2>Contiguous allocation</h2>
-      <p className="muted">Allocate and free blocks in one memory area and watch the holes appear.</p>
+      <h1>Contiguous allocation</h1>
+      <p className="lead">Allocate and free blocks in one memory area and watch the holes appear.</p>
 
+      <div className="bench">
+      <div className="controls">
       <form className="card form" onSubmit={onRun}>
         <div className="row">
           <label>Memory size (bytes)
@@ -76,6 +78,8 @@ export default function Contig() {
         <button disabled={loading}>{loading ? 'Running…' : 'Run'}</button>
       </form>
       {request && <div className="card"><SaveTrace request={request} /></div>}
+      </div>
+      <div className="results">
 
       <ErrorBox error={error} />
       {loading && <Spinner label="Running the simulation…" />}
@@ -99,7 +103,7 @@ export default function Contig() {
             <Stat label="External fragmentation" value={`${st.frag}%`} tone={st.frag > 30 ? 'bad' : ''} />
           </div>
 
-          <h3>All steps</h3>
+          <h2>All steps</h2>
           <ol className="step-list">
             {steps.map((x, i) => (
               <li key={i} className={`${i === step ? 'now' : ''} ${x.ok ? '' : 'bad'}`}>
@@ -112,6 +116,8 @@ export default function Contig() {
           )}
         </div>
       )}
+      </div>
+      </div>
     </section>
   );
 }
@@ -137,7 +143,7 @@ function MemoryMap({ map, arena, current }) {
       <ul className="legend">
         {map.map((b) => (
           <li key={`${b.id}-${b.start}`}>
-            <i style={{ background: b.id === 'free' ? '#e5e7eb' : colourFor(b.id) }} />
+            <i className={b.id === 'free' ? 'hole' : ''} style={b.id === 'free' ? undefined : { background: colourFor(b.id) }} />
             {b.id === 'free' ? 'hole' : b.id} {b.start}–{b.end}
           </li>
         ))}

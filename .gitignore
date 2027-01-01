@@ -6,3 +6,4 @@ dist/
 serviceAccount*.json
 secrets/*
 !secrets/README.md
+.firebase/

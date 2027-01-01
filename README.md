@@ -1,35 +1,61 @@
 <div align="center">
 
-# 🧠 MemLab
+<a href="https://memlab-919f0.web.app"><img src="docs/images/banner.png" alt="MemLab: see what memory does at every step" width="100%"></a>
 
-### A memory management visualiser for Operating Systems students
+<br><br>
 
-Step through **contiguous allocation**, **paging with a TLB** and **page replacement** one step at a time,
-powered by a real OS core written in C.
+[![Open the live site](https://img.shields.io/badge/Open_the_live_site-0F5C6E?style=for-the-badge&logo=firebase&logoColor=FFC53D)](https://memlab-919f0.web.app)
+[![CI](https://img.shields.io/github/actions/workflow/status/ibrahimasim1111/memlab/ci.yml?branch=main&style=for-the-badge&label=tests)](https://github.com/ibrahimasim1111/memlab/actions/workflows/ci.yml)
+![License](https://img.shields.io/badge/licence-MIT-536A72?style=for-the-badge)
 
-[![CI](https://github.com/ibrahimasim1111/memlab/actions/workflows/ci.yml/badge.svg)](https://github.com/ibrahimasim1111/memlab/actions/workflows/ci.yml)
 ![C](https://img.shields.io/badge/core-C%20(gnu11)-00599C?logo=c&logoColor=white)
 ![Node](https://img.shields.io/badge/backend-Node.js%20%2B%20Express-339933?logo=node.js&logoColor=white)
 ![React](https://img.shields.io/badge/frontend-React%20%2B%20Vite-61DAFB?logo=react&logoColor=black)
 ![Firebase](https://img.shields.io/badge/database-Firestore-FFCA28?logo=firebase&logoColor=black)
 ![Docker](https://img.shields.io/badge/run-docker%20compose-2496ED?logo=docker&logoColor=white)
-![License](https://img.shields.io/badge/licence-MIT-green)
 
-**Live:** https://memlab-919f0.web.app (no login, the C core runs in your browser, see [hosting/README.md](hosting/README.md)) · **Demo video:** VIDEO_URL_HERE
+**A memory management visualiser for Operating Systems students.**
+Step through contiguous allocation, paging with a TLB and page replacement one step at a time, powered by a real OS core written in C.
 
-Demo account for the full app (Docker or Render): `demo@memlab.test` / `demo12345`
+[Frontend](#-frontend) · [Backend](#-backend) · [Features](#-features) · [Run it](#-run-it-locally) · [API](#-api) · [Team](#-team)
 
-<img src="docs/screenshots/main.png" alt="Page replacement screen" width="850">
+<!-- When the video is ready, put the link in and remove the comment marks: **Demo video:** VIDEO_URL_HERE -->
 
 </div>
 
----
+> [!NOTE]
+> The live site has no login: the C core runs inside your browser ([how](hosting/README.md)). The full app with login and Firestore runs with Docker. Its demo account is `demo@memlab.test` / `demo12345`.
 
-## 📸 Screens
+## 🎨 Frontend
 
-| Paging + TLB | Contiguous allocation | On a phone |
-|:---:|:---:|:---:|
-| <img src="docs/screenshots/paging.png" width="300"> | <img src="docs/screenshots/allocation.png" width="300"> | <img src="docs/screenshots/phone.png" width="160"> |
+React and Vite. Every page number keeps its own colour, so you can follow it from frame to frame.
+
+<img src="docs/images/page-replacement.png" alt="Page replacement screen with the frame table for FIFO" width="100%">
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/paging.png" alt="Paging screen with TLB, page table and physical frames"><br><b>Paging and TLB:</b> one address at a time, from logical to physical</td>
+    <td width="50%"><img src="docs/images/allocation.png" alt="Contiguous allocation screen with the memory map"><br><b>Allocation:</b> watch the holes appear, and see why 400 bytes do not fit</td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/login.png" alt="Login page with an animated FIFO run"><br><b>Login</b> (full app): plays a FIFO run</td>
+    <td align="center"><img src="docs/images/phone.png" alt="Allocation screen on a phone" width="240"><br><b>On a phone</b></td>
+  </tr>
+</table>
+
+## ⚡ Backend
+
+Node.js and Express check every request, start the C program and turn its text output into JSON.
+
+<img src="docs/images/architecture.png" alt="Frontend sends JSON to the backend, which starts the C core and saves to Firestore" width="100%">
+
+<img src="docs/images/backend-api.png" alt="A good request, a rejected request and the C core output" width="100%">
+
+<details>
+<summary><b>Test results (click to open)</b></summary>
+<br>
+<img src="docs/images/backend-tests.png" alt="Output of npm test, npm run test:api and make test, all passing" width="100%">
+</details>
 
 ## ✨ Features
 
@@ -136,11 +162,13 @@ Firebase Firestore with three related collections: `users`, `traces` (userId →
 
 ## 📊 Results
 
-<img src="docs/screenshots/belady.png" alt="Belady graph" width="600">
+<img src="docs/images/belady-graph.png" alt="Belady graph" width="600">
 
+<!-- After the Live check has run, paste the table here and remove the comment marks:
 **Measured on the live server** (Actions > Live check):
 
 LIVE_RESULTS_HERE
+-->
 
 **Belady's anomaly** (FIFO on `1 2 3 4 1 2 5 1 2 3 4 5`): **9 faults with 3 frames, 10 faults with 4 frames**, through the core, the API and the app.
 

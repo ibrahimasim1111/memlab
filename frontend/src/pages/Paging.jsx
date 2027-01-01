@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { mapsToText, parseMaps, parseNumbers } from '../lib/input';
+import { pageColour } from '../lib/colours';
 import { pagingCounts, pagingView } from '../lib/paging';
 import { useSimulation } from '../lib/useSimulation';
 import StepControls from '../components/StepControls';
@@ -60,9 +61,11 @@ export default function Paging() {
 
   return (
     <section>
-      <h2>Paging and TLB</h2>
-      <p className="muted">Translate logical addresses to physical ones through a TLB and a page table.</p>
+      <h1>Paging and TLB</h1>
+      <p className="lead">Translate logical addresses to physical ones through a TLB and a page table.</p>
 
+      <div className="bench">
+      <div className="controls">
       <form className="card form" onSubmit={onRun}>
         <div className="row">
           <label>Page size (bytes)<input type="number" min="1" value={cfg.pageSize} onChange={set('pageSize')} /></label>
@@ -80,6 +83,8 @@ export default function Paging() {
         <button disabled={loading}>{loading ? 'Running…' : 'Run'}</button>
       </form>
       {request && <div className="card"><SaveTrace request={request} /></div>}
+      </div>
+      <div className="results">
 
       <ErrorBox error={error} />
       {loading && <Spinner label="Running the simulation…" />}
@@ -100,7 +105,7 @@ export default function Paging() {
 
           <div className="grid3">
             <div>
-              <h3>TLB</h3>
+              <h2>TLB</h2>
               {view.tlb.length === 0 ? <p className="muted">No TLB (0 entries).</p> : (
                 <table className="table">
                   <thead><tr><th>Entry</th><th>Page</th><th>Frame</th></tr></thead>
@@ -111,7 +116,7 @@ export default function Paging() {
               )}
             </div>
             <div>
-              <h3>Page table</h3>
+              <h2>Page table</h2>
               <table className="table">
                 <thead><tr><th>Page</th><th>Valid</th><th>Frame</th></tr></thead>
                 <tbody>{view.pageTable.map((f, p) => (
@@ -120,10 +125,10 @@ export default function Paging() {
               </table>
             </div>
             <div>
-              <h3>Physical frames</h3>
+              <h2>Physical frames</h2>
               <div className="frame-list">
                 {view.frames.map((p, f) => (
-                  <div key={f} className={`frame-box ${s.frame === f ? 'now' : ''} ${p === null ? 'free' : ''}`}>
+                  <div key={f} className={`frame-box ${s.frame === f ? 'now' : ''} ${p === null ? 'free' : 'held'}`} style={p === null ? undefined : { '--c': pageColour(p) }}>
                     <span>Frame {f}</span><b>{p === null ? 'free' : `page ${p}`}</b>
                   </div>
                 ))}
@@ -132,6 +137,8 @@ export default function Paging() {
           </div>
         </div>
       )}
+      </div>
+      </div>
     </section>
   );
 }

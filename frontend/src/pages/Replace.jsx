@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { simulate } from '../api';
+import { pageColour } from '../lib/colours';
 import { parseNumbers } from '../lib/input';
 import { useSimulation } from '../lib/useSimulation';
 import { groupByAlgo, checkGuess, sweepRows } from '../lib/replace';
@@ -84,9 +85,11 @@ export default function Replace() {
 
   return (
     <section>
-      <h2>Page replacement</h2>
-      <p className="muted">Enter a reference string and see which page each frame holds after every reference.</p>
+      <h1>Page replacement</h1>
+      <p className="lead">Enter a reference string and see which page each frame holds after every reference.</p>
 
+      <div className="bench">
+      <div className="controls">
       <form className="card form" onSubmit={onRun}>
         <div className="row">
           <label>Algorithm
@@ -123,6 +126,8 @@ export default function Replace() {
         </div>
       </form>
       {request && <div className="card"><SaveTrace request={request} /></div>}
+      </div>
+      <div className="results">
 
       <ErrorBox error={belady.error} />
       {belady.data && <BeladyGraph rows={sweepRows(belady.data.results)} coreMs={belady.data.coreMs} />}
@@ -138,7 +143,7 @@ export default function Replace() {
         <div className="card">
           {groups.length > 1 && (
             <>
-              <h3>Faults by algorithm</h3>
+              <h2>Faults by algorithm</h2>
               <Bars groups={groups} />
               <div className="tabs">
                 {groups.map((g) => (
@@ -163,9 +168,11 @@ export default function Replace() {
           )}
 
           <FrameTable steps={steps} upto={step} frames={steps[0]?.frames.length || 0} />
-          <p className="muted small">Each column is one reference. Red = page fault, green = hit. A page with a line through it was evicted.</p>
+          <p className="muted small">Each column is one reference, and each page keeps its own colour. Solid = just loaded, outlined = hit. F = page fault, H = hit. A page with a line through it was evicted.</p>
         </div>
       )}
+      </div>
+      </div>
     </section>
   );
 }
@@ -202,7 +209,13 @@ function FrameTable({ steps, upto, frames }) {
               <th>Frame {f}</th>
               {shown.map((s, i) => {
                 const changed = !s.hit && s.frames[f] === s.ref && (i === 0 || shown[i - 1].frames[f] !== s.ref);
-                return <td key={i} className={`${i === upto ? 'now' : ''} ${changed ? 'loaded' : ''}`}>{s.frames[f] ?? ''}</td>;
+                const page = s.frames[f];
+                const held = page !== null && page !== undefined;
+                const used = s.hit && page === s.ref; // the frame that gave the hit
+                return (
+                  <td key={i} className={`${i === upto ? 'now' : ''} ${held ? 'held' : ''} ${changed ? 'loaded' : ''} ${used ? 'used' : ''}`}
+                    style={held ? { '--c': pageColour(page) } : undefined}>{page ?? ''}</td>
+                );
               })}
             </tr>
           ))}

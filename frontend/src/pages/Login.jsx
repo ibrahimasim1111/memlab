@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { login, register } from '../api';
 import { useAuth } from '../auth';
+import FrameDemo from '../components/FrameDemo';
+import { Logo } from '../components/icons';
 import { ErrorBox } from '../components/ui';
 
 export default function Login() {
@@ -15,25 +17,32 @@ export default function Login() {
 
   if (token) return <Navigate to={from ? from.pathname + from.hash : '/'} replace />;
 
-  async function submit(e) {
-    e.preventDefault();
+  async function enter(send, mail, pass) {
     setError(null);
-    if (password.length < 8) return setError(new Error('Password must be at least 8 characters.'));
     setBusy(true);
     try {
-      const { token: t } = await (mode === 'login' ? login : register)(email, password);
+      const { token: t } = await send(mail, pass);
       signIn(t);
     } catch (err) {
       setError(err);
       setBusy(false);
     }
   }
+  function submit(e) {
+    e.preventDefault();
+    if (password.length < 8) return setError(new Error('Password must be at least 8 characters.'));
+    return enter(mode === 'login' ? login : register, email, password);
+  }
 
   return (
     <div className="login-page">
-      <form className="card login" onSubmit={submit}>
-        <h1>MemLab</h1>
-        <p className="muted">Step through memory allocation, paging and page replacement, one step at a time.</p>
+      <div className="login-hero">
+        <span className="brand"><Logo />MemLab</span>
+        <h1>See what memory does at every step</h1>
+        <p>Step through memory allocation, paging and page replacement, one step at a time.</p>
+        <FrameDemo />
+      </div>
+      <form className="login" onSubmit={submit}>
         <div className="tabs" role="tablist">
           <button type="button" role="tab" aria-selected={mode === 'login'} className={mode === 'login' ? 'tab active' : 'tab'} onClick={() => setMode('login')}>Log in</button>
           <button type="button" role="tab" aria-selected={mode === 'register'} className={mode === 'register' ? 'tab active' : 'tab'} onClick={() => setMode('register')}>Create account</button>
@@ -49,6 +58,7 @@ export default function Login() {
         </label>
         <ErrorBox error={error} />
         <button disabled={busy}>{busy ? 'Please wait…' : mode === 'login' ? 'Log in' : 'Create account'}</button>
+        <button type="button" className="secondary" disabled={busy} onClick={() => enter(login, 'demo@memlab.test', 'demo12345')}>Use the demo account</button>
         <p className="muted small">Demo account: demo@memlab.test / demo12345</p>
       </form>
     </div>

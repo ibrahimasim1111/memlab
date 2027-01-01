@@ -1,0 +1,2 @@
+/* No accounts in this version, so no log out button. */
+.user .logout { display: none; }

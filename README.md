@@ -17,7 +17,7 @@ powered by a real OS core written in C.
 
 **Live:** https://memlab-919f0.web.app (no login, the C core runs in your browser, see [hosting/README.md](hosting/README.md)) · **Demo video:** VIDEO_URL_HERE
 
-Demo account: `demo@memlab.test` / `demo12345` (the free host sleeps, the first visit can take a minute)
+Demo account for the full app (Docker or Render): `demo@memlab.test` / `demo12345`
 
 <img src="docs/screenshots/main.png" alt="Page replacement screen" width="850">
 
